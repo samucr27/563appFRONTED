@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/equipoFragment">
+
+    <fragment
+        android:id="@+id/equipoFragment"
+        android:name="com.example.app563.view.fragment.EquipoFragment"
+        android:label="Equipo" />
+
+    <fragment
+        android:id="@+id/entrenadorFragment"
+        android:name="com.example.app563.view.fragment.EntrenadorFragment"
+        android:label="Entrenador" />
+
+    <fragment
+        android:id="@+id/estadisticasFragment"
+        android:name="com.example.app563.view.fragment.EstadisticasFragment"
+        android:label="Estadísticas" />
+
+    <fragment
+        android:id="@+id/jugadorFragment"
+        android:name="com.example.app563.view.fragment.JugadorFragment"
+        android:label="Jugador" />
+
+    <fragment
+        android:id="@+id/partidoFragment"
+        android:name="com.example.app563.view.fragment.PartidoFragment"
+        android:label="Partido" />
+
+</navigation>
