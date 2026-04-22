@@ -1,4 +1,4 @@
-package com.example.app563.service
+package com.example.a563app.service
 
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor

@@ -1,4 +1,4 @@
-package com.example.app563.view.adapter
+package com.example.a563app.view.adapter
 
 import android.view.LayoutInflater
 import android.view.View
@@ -7,9 +7,8 @@ import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.example.app563.model.Jugador
+import com.example.a563app.model.Jugador
 
-// El import clave de tus recursos
 import com.example.a563app.R
 
 class JugadorAdapter(
@@ -19,7 +18,6 @@ class JugadorAdapter(
 
     inner class JugadorViewHolder(view: View) : RecyclerView.ViewHolder(view) {
 
-        // Conectamos las vistas a la antigua
         private val tvDorsal: TextView = view.findViewById(R.id.tvDorsal)
         private val tvNombre: TextView = view.findViewById(R.id.tvNombre)
         private val tvPosicion: TextView = view.findViewById(R.id.tvPosicion)
@@ -40,7 +38,6 @@ class JugadorAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): JugadorViewHolder {
-        // Inflamos el diseño de item_jugador.xml
         val view = LayoutInflater.from(parent.context).inflate(R.layout.item_jugador, parent, false)
         return JugadorViewHolder(view)
     }

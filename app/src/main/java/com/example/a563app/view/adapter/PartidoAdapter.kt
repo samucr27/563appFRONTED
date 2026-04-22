@@ -1,4 +1,4 @@
-package com.example.app563.view.adapter
+package com.example.a563app.view.adapter
 
 import android.graphics.Color
 import android.view.LayoutInflater
@@ -8,19 +8,18 @@ import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.example.app563.model.Partido
-
-// El import clave de tus recursos
+import com.example.a563app.model.Partido
+import com.example.a563app.model.Equipo
 import com.example.a563app.R
 
 class PartidoAdapter(
+    private val listaEquipos: List<Equipo>,
     private val onEdit: (Partido) -> Unit,
     private val onDelete: (Partido) -> Unit
 ) : ListAdapter<Partido, PartidoAdapter.PartidoViewHolder>(DiffCallback()) {
 
     inner class PartidoViewHolder(view: View) : RecyclerView.ViewHolder(view) {
 
-        // Conectamos las vistas a la antigua
         private val tvFecha: TextView = view.findViewById(R.id.tvFecha)
         private val tvEstadio: TextView = view.findViewById(R.id.tvEstadio)
         private val tvGolesLocal: TextView = view.findViewById(R.id.tvGolesLocal)
@@ -40,15 +39,16 @@ class PartidoAdapter(
             tvEstadio.text = partido.estadio
             tvGolesLocal.text = local.toString()
             tvGolesVisita.text = visita.toString()
-            tvEquipoLocal.text = "Eq. ${partido.idEquipoLocal ?: "-"}"
-            tvEquipoVisita.text = "Eq. ${partido.idEquipoVisita ?: "-"}"
 
-            // IMPORTANTE: Resetear colores por defecto.
-            // Si no lo haces, al hacer scroll el RecyclerView reciclará los colores malos.
-            tvGolesLocal.setTextColor(Color.parseColor("#000000"))
-            tvGolesVisita.setTextColor(Color.parseColor("#000000"))
+            val eqLocal = listaEquipos.find { it.idEquipo == partido.idEquipoLocal }
+            val eqVisita = listaEquipos.find { it.idEquipo == partido.idEquipoVisita }
 
-            // Colorear marcador según resultado
+            tvEquipoLocal.text = eqLocal?.nombre ?: "Desconocido"
+            tvEquipoVisita.text = eqVisita?.nombre ?: "Desconocido"
+
+            tvGolesLocal.setTextColor(tvEquipoLocal.currentTextColor)
+            tvGolesVisita.setTextColor(tvEquipoVisita.currentTextColor)
+
             when {
                 local > visita -> {
                     tvGolesLocal.setTextColor(Color.parseColor("#00E676"))
@@ -62,7 +62,6 @@ class PartidoAdapter(
                 }
                 else -> {
                     tvResultadoBadge.text = "EMPATE"
-                    // Oscurecí un poquitico el amarillo para que se alcance a leer bien en fondo blanco
                     tvResultadoBadge.setTextColor(Color.parseColor("#FFB300"))
                 }
             }
@@ -73,7 +72,6 @@ class PartidoAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PartidoViewHolder {
-        // Inflamos el diseño de item_partido.xml
         val view = LayoutInflater.from(parent.context).inflate(R.layout.item_partido, parent, false)
         return PartidoViewHolder(view)
     }
@@ -81,7 +79,6 @@ class PartidoAdapter(
     override fun onBindViewHolder(holder: PartidoViewHolder, position: Int) =
         holder.bind(getItem(position))
 
-    // 👉 AQUÍ ESTÁ LA CORRECCIÓN: Le agregamos <Partido> y las funciones de validación
     class DiffCallback : DiffUtil.ItemCallback<Partido>() {
         override fun areItemsTheSame(a: Partido, b: Partido) = a.idPartido == b.idPartido
         override fun areContentsTheSame(a: Partido, b: Partido) = a == b

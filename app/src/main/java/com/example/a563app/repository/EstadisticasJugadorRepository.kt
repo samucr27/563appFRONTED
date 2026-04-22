@@ -1,15 +1,9 @@
-package com.example.app563.repository
+package com.example.a563app.repository
 
-import com.example.app563.model.EstadisticasJugador
-import com.example.app563.service.RetrofitClient
+import com.example.a563app.model.EstadisticasJugador
+import com.example.a563app.service.RetrofitClient
 
-/**
- * REPOSITORY - EstadisticasJugadorRepository
- * Carpeta: app/src/main/java/com/example/app563/repository/
- *
- * Responsabilidad: Fuente de verdad para las estadísticas de jugadores.
- * Maneja goles, asistencias, tarjetas y minutos jugados por partido.
- */
+
 class EstadisticasJugadorRepository {
 
     private val service = RetrofitClient.estadisticasService

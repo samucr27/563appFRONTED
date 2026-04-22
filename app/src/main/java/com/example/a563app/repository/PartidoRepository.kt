@@ -1,17 +1,9 @@
-package com.example.app563.repository
+package com.example.a563app.repository
 
-import com.example.app563.model.Partido
-import com.example.app563.service.RetrofitClient
+import com.example.a563app.model.Partido
+import com.example.a563app.service.RetrofitClient
 
-/**
- * REPOSITORY - PartidoRepository
- * Carpeta: app/src/main/java/com/example/app563/repository/
- *
- * Responsabilidad: Fuente de verdad para los datos de Partido.
- * Incluye las consultas nativas del backend:
- *   - getTotalGoles(idEquipo): total de goles de un equipo
- *   - getResultados(): lista de resultados con nombres de equipos
- */
+
 class PartidoRepository {
 
     private val service = RetrofitClient.partidoService

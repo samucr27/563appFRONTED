@@ -1,4 +1,4 @@
-package com.example.app563.view.adapter
+package com.example.a563app.view.adapter
 
 import android.view.LayoutInflater
 import android.view.View
@@ -7,9 +7,9 @@ import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.example.app563.model.Entrenador
-import com.example.app563.model.Equipo
-import com.example.app563.model.Jugador
+import com.example.a563app.model.Entrenador
+import com.example.a563app.model.Equipo
+import com.example.a563app.model.Jugador
 import com.example.a563app.R
 
 class EquipoAdapter(

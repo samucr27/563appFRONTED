@@ -1,16 +1,9 @@
-package com.example.app563.repository
+package com.example.a563app.repository
 
-import com.example.app563.model.Jugador
-import com.example.app563.service.RetrofitClient
+import com.example.a563app.model.Jugador
+import com.example.a563app.service.RetrofitClient
 
-/**
- * REPOSITORY - JugadorRepository
- * Carpeta: app/src/main/java/com/example/app563/repository/
- *
- * Responsabilidad: Fuente de verdad para los datos de Jugador.
- * Expone métodos suspendidos que el ViewModel llama desde una corrutina.
- * Incluye las consultas especiales del backend: getByEquipo y getConMasDeXGoles.
- */
+
 class JugadorRepository {
 
     private val service = RetrofitClient.jugadorService

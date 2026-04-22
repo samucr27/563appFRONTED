@@ -1,4 +1,4 @@
-package com.example.app563.view.fragment
+package com.example.a563app.view.fragment
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -13,9 +13,9 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.app563.model.Equipo
-import com.example.app563.view.adapter.EquipoAdapter
-import com.example.app563.viewmodel.EquipoViewModel
+import com.example.a563app.model.Equipo
+import com.example.a563app.view.adapter.EquipoAdapter
+import com.example.a563app.viewmodel.EquipoViewModel
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.snackbar.Snackbar
 import com.example.a563app.R

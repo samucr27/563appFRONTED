@@ -1,4 +1,4 @@
-package com.example.app563.view.fragment
+package com.example.a563app.view.fragment
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -14,11 +14,11 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.app563.model.Equipo
-import com.example.app563.model.Partido
-import com.example.app563.view.adapter.PartidoAdapter
-import com.example.app563.viewmodel.PartidoViewModel
-import com.example.app563.repository.EquipoRepository
+import com.example.a563app.model.Equipo
+import com.example.a563app.model.Partido
+import com.example.a563app.view.adapter.PartidoAdapter
+import com.example.a563app.viewmodel.PartidoViewModel
+import com.example.a563app.repository.EquipoRepository
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.snackbar.Snackbar
 import com.example.a563app.R
@@ -57,25 +57,31 @@ class PartidoFragment : Fragment() {
             requireActivity().supportFragmentManager.popBackStack()
         }
 
-        cargarEquipos()
-        setupRecyclerView()
+        cargarEquiposYPartidos()
         setupObservers()
 
         fab.setOnClickListener { mostrarDialog(null) }
         btnResultados.setOnClickListener { viewModel.cargarResultados() }
         btnTotalGoles.setOnClickListener { pedirEquipoGoles() }
-
-        viewModel.cargarPartidos()
     }
 
-    private fun cargarEquipos() {
+    private fun cargarEquiposYPartidos() {
+        progressBar.visibility = View.VISIBLE
         CoroutineScope(Dispatchers.Main).launch {
-            equipoRepository.getAll().onSuccess { listaEquipos = it }
+            equipoRepository.getAll().onSuccess {
+                listaEquipos = it
+                setupRecyclerView()
+                viewModel.cargarPartidos()
+            }.onFailure {
+                progressBar.visibility = View.GONE
+                Snackbar.make(requireView(), "Error al cargar equipos", Snackbar.LENGTH_SHORT).show()
+            }
         }
     }
 
     private fun setupRecyclerView() {
         adapter = PartidoAdapter(
+            listaEquipos = listaEquipos,
             onEdit = { mostrarDialog(it) },
             onDelete = {
                 AlertDialog.Builder(requireContext())
@@ -120,7 +126,7 @@ class PartidoFragment : Fragment() {
     private fun pedirEquipoGoles() {
         if (listaEquipos.isEmpty()) {
             Snackbar.make(requireView(), "Cargando equipos...", Snackbar.LENGTH_SHORT).show()
-            cargarEquipos(); return
+            cargarEquiposYPartidos(); return
         }
         val nombres = listaEquipos.map { "${it.nombre} (ID: ${it.idEquipo})" }.toTypedArray()
         AlertDialog.Builder(requireContext())
@@ -132,7 +138,7 @@ class PartidoFragment : Fragment() {
     private fun mostrarDialog(partido: Partido?) {
         if (listaEquipos.isEmpty()) {
             Snackbar.make(requireView(), "Cargando equipos, intenta de nuevo", Snackbar.LENGTH_SHORT).show()
-            cargarEquipos(); return
+            cargarEquiposYPartidos(); return
         }
 
         val view = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_partido, null)

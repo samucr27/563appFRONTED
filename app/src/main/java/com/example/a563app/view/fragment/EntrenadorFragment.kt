@@ -1,4 +1,4 @@
-package com.example.app563.view.fragment
+package com.example.a563app.view.fragment
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -14,10 +14,10 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.app563.model.Entrenador
-import com.example.app563.model.Equipo
-import com.example.app563.view.adapter.EntrenadorAdapter
-import com.example.app563.viewmodel.EntrenadorViewModel
+import com.example.a563app.model.Entrenador
+import com.example.a563app.model.Equipo
+import com.example.a563app.view.adapter.EntrenadorAdapter
+import com.example.a563app.viewmodel.EntrenadorViewModel
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.snackbar.Snackbar
 import com.example.a563app.R
@@ -97,7 +97,6 @@ class EntrenadorFragment : Fragment() {
         val etEspecialidad = view.findViewById<EditText>(R.id.etEspecialidad)
         val spinnerEquipo = view.findViewById<Spinner>(R.id.spinnerEquipo)
 
-        // Armar el spinner con "nombre (id)"
         val nombresEquipos = listaEquipos.map { "${it.nombre} (ID: ${it.idEquipo})" }
         val spinnerAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, nombresEquipos)
         spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)

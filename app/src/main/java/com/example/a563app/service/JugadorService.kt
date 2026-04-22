@@ -1,6 +1,6 @@
-package com.example.app563.service
+package com.example.a563app.service
 
-import com.example.app563.model.Jugador
+import com.example.a563app.model.Jugador
 import retrofit2.Response
 import retrofit2.http.*
 

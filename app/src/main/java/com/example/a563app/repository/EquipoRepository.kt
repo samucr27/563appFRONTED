@@ -1,16 +1,9 @@
-package com.example.app563.repository
+package com.example.a563app.repository
 
-import com.example.app563.model.Equipo
-import com.example.app563.service.RetrofitClient
+import com.example.a563app.model.Equipo
+import com.example.a563app.service.RetrofitClient
 
-/**
- * REPOSITORY - EquipoRepository
- * Carpeta: app/src/main/java/com/example/app563/repository/
- *
- * Responsabilidad: Actúa como única fuente de verdad para los datos de Equipo.
- * Llama al Service (Retrofit) y retorna los resultados al ViewModel.
- * Aquí puedes agregar lógica de caché o base de datos local (Room) en el futuro.
- */
+
 class EquipoRepository {
 
     private val service = RetrofitClient.equipoService

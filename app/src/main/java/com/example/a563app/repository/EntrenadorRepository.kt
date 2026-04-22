@@ -1,16 +1,9 @@
-package com.example.app563.repository
+package com.example.a563app.repository
 
-import com.example.app563.model.Entrenador
-import com.example.app563.service.RetrofitClient
+import com.example.a563app.model.Entrenador
+import com.example.a563app.service.RetrofitClient
 
-/**
- * REPOSITORY - EntrenadorRepository
- * Carpeta: app/src/main/java/com/example/app563/repository/
- *
- * Responsabilidad: Fuente de verdad para los datos de Entrenador.
- * Abstrae la capa de red del ViewModel: si en el futuro se agrega Room
- * (base de datos local), solo cambia este archivo, no el ViewModel.
- */
+
 class EntrenadorRepository {
 
     private val service = RetrofitClient.entrenadorService

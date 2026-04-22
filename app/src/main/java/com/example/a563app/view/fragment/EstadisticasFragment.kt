@@ -1,4 +1,4 @@
-package com.example.app563.view.fragment
+package com.example.a563app.view.fragment
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -12,12 +12,17 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.app563.model.EstadisticasJugador
-import com.example.app563.view.adapter.EstadisticasJugadorAdapter
-import com.example.app563.viewmodel.EstadisticasJugadorViewModel
+import com.example.a563app.model.EstadisticasJugador
+import com.example.a563app.model.Jugador
+import com.example.a563app.repository.JugadorRepository
+import com.example.a563app.view.adapter.EstadisticasJugadorAdapter
+import com.example.a563app.viewmodel.EstadisticasJugadorViewModel
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.snackbar.Snackbar
 import com.example.a563app.R
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class EstadisticasFragment : Fragment() {
 
@@ -27,6 +32,9 @@ class EstadisticasFragment : Fragment() {
     private lateinit var recyclerView: RecyclerView
     private lateinit var fab: FloatingActionButton
     private lateinit var progressBar: ProgressBar
+
+    private var listaJugadores: List<Jugador> = emptyList()
+    private val jugadorRepository = JugadorRepository()
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         return inflater.inflate(R.layout.fragment_estadisticas, container, false)
@@ -43,14 +51,29 @@ class EstadisticasFragment : Fragment() {
             requireActivity().supportFragmentManager.popBackStack()
         }
 
-        setupRecyclerView()
         setupObservers()
         fab.setOnClickListener { mostrarDialog(null) }
-        viewModel.cargarEstadisticas()
+
+        cargarJugadoresYEstadisticas()
+    }
+
+    private fun cargarJugadoresYEstadisticas() {
+        progressBar.visibility = View.VISIBLE
+        CoroutineScope(Dispatchers.Main).launch {
+            jugadorRepository.getAll().onSuccess { jugadores ->
+                listaJugadores = jugadores
+                setupRecyclerView()
+                viewModel.cargarEstadisticas()
+            }.onFailure {
+                progressBar.visibility = View.GONE
+                Snackbar.make(requireView(), "Error al cargar jugadores", Snackbar.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun setupRecyclerView() {
         adapter = EstadisticasJugadorAdapter(
+            listaJugadores = listaJugadores,
             onEdit = { mostrarDialog(it) },
             onDelete = {
                 AlertDialog.Builder(requireContext())

@@ -1,4 +1,4 @@
-package com.example.app563.model
+package com.example.a563app.model
 
 import com.google.gson.annotations.SerializedName
 

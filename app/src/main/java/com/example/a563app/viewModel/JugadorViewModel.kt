@@ -1,13 +1,13 @@
-package com.example.app563.viewmodel
+package com.example.a563app.viewmodel
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.app563.model.Equipo
-import com.example.app563.model.Jugador
-import com.example.app563.repository.EquipoRepository
-import com.example.app563.repository.JugadorRepository
+import com.example.a563app.model.Equipo
+import com.example.a563app.model.Jugador
+import com.example.a563app.repository.EquipoRepository
+import com.example.a563app.repository.JugadorRepository
 import kotlinx.coroutines.launch
 
 class JugadorViewModel : ViewModel() {

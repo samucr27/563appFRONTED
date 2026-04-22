@@ -1,11 +1,11 @@
-package com.example.app563.viewmodel
+package com.example.a563app.viewmodel
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.app563.model.EstadisticasJugador
-import com.example.app563.repository.EstadisticasJugadorRepository // Asumo que lo llamaste así
+import com.example.a563app.model.EstadisticasJugador
+import com.example.a563app.repository.EstadisticasJugadorRepository
 import kotlinx.coroutines.launch
 
 class EstadisticasJugadorViewModel : ViewModel() {

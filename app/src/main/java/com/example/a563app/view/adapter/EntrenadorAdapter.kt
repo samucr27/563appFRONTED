@@ -1,4 +1,4 @@
-package com.example.app563.view.adapter
+package com.example.a563app.view.adapter
 
 import android.view.LayoutInflater
 import android.view.View
@@ -7,9 +7,8 @@ import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.example.app563.model.Entrenador
+import com.example.a563app.model.Entrenador
 
-// IMPORTANTE: Importamos tu clase R usando el namespace que está en tu Gradle
 import com.example.a563app.R
 
 class EntrenadorAdapter(
@@ -19,12 +18,10 @@ class EntrenadorAdapter(
 
     inner class EntrenadorViewHolder(view: View) : RecyclerView.ViewHolder(view) {
 
-        // Conectamos las vistas a la antigua (sin ViewBinding)
         private val tvAvatar: TextView = view.findViewById(R.id.tvAvatar)
         private val tvNombre: TextView = view.findViewById(R.id.tvNombre)
         private val tvEspecialidad: TextView = view.findViewById(R.id.tvEspecialidad)
 
-        // Usamos 'View' genérico para los botones para evitar errores si usaste Button o ImageButton
         private val btnEditar: View = view.findViewById(R.id.btnEditar)
         private val btnEliminar: View = view.findViewById(R.id.btnEliminar)
 
@@ -45,7 +42,6 @@ class EntrenadorAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): EntrenadorViewHolder {
-        // Inflamos el diseño XML directamente
         val view = LayoutInflater.from(parent.context).inflate(R.layout.item_entrenador, parent, false)
         return EntrenadorViewHolder(view)
     }

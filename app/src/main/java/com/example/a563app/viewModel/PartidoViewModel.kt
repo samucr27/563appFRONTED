@@ -1,11 +1,11 @@
-package com.example.app563.viewmodel
+package com.example.a563app.viewmodel
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.app563.model.Partido
-import com.example.app563.repository.PartidoRepository
+import com.example.a563app.model.Partido
+import com.example.a563app.repository.PartidoRepository
 import kotlinx.coroutines.launch
 
 class PartidoViewModel : ViewModel() {
@@ -77,7 +77,6 @@ class PartidoViewModel : ViewModel() {
         }
     }
 
-    // --- MAGIA: Cálculos en memoria sin tocar el Repository ---
 
     fun consultarTotalGoles(idEquipo: Int) {
         val listaPartidos = _partidos.value ?: emptyList()
@@ -98,7 +97,6 @@ class PartidoViewModel : ViewModel() {
     fun cargarResultados() {
         val listaPartidos = _partidos.value ?: emptyList()
 
-        // Transformamos la lista de partidos en la lista de mapas que espera tu código
         val listaResultados = listaPartidos.map { partido ->
             mapOf(
                 "Fecha" to (partido.fecha ?: "S/F"),
