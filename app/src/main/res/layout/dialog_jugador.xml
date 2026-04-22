@@ -38,7 +38,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="Fecha Nac. (Ej: 1990-01-01)"
-            android:inputType="date"
+            android:inputType="text"
             android:layout_marginBottom="8dp"/>
 
         <EditText
@@ -49,11 +49,18 @@
             android:inputType="text"
             android:layout_marginBottom="8dp"/>
 
-        <EditText
-            android:id="@+id/etIdEquipo"
-            android:layout_width="match_parent"
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:hint="ID del Equipo"
-            android:inputType="number" />
+            android:text="Equipo"
+            android:textSize="12sp"
+            android:textColor="#888888"
+            android:layout_marginBottom="4dp"/>
+
+        <Spinner
+            android:id="@+id/spinnerEquipo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+
     </LinearLayout>
 </ScrollView>

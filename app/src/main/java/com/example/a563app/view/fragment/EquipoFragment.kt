@@ -50,6 +50,7 @@ class EquipoFragment : Fragment() {
         setupObservers()
         fab.setOnClickListener { mostrarDialog(null) }
         viewModel.cargarEquipos()
+        viewModel.cargarJugadoresYEntrenadores()
     }
 
     private fun setupRecyclerView() {
@@ -60,8 +61,7 @@ class EquipoFragment : Fragment() {
                     .setTitle("Eliminar equipo")
                     .setMessage("¿Eliminar ${it.nombre}?")
                     .setPositiveButton("Eliminar") { _, _ -> viewModel.eliminarEquipo(it.idEquipo!!) }
-                    .setNegativeButton("Cancelar", null)
-                    .show()
+                    .setNegativeButton("Cancelar", null).show()
             }
         )
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
@@ -73,15 +73,15 @@ class EquipoFragment : Fragment() {
             adapter.submitList(lista)
             tvContador.text = "${lista.size} equipos"
         }
+        viewModel.jugadores.observe(viewLifecycleOwner) { adapter.setJugadores(it) }
+        viewModel.entrenadores.observe(viewLifecycleOwner) { adapter.setEntrenadores(it) }
         viewModel.isLoading.observe(viewLifecycleOwner) {
             progressBar.visibility = if (it) View.VISIBLE else View.GONE
         }
         viewModel.mensaje.observe(viewLifecycleOwner) { msg ->
             msg?.let {
                 Snackbar.make(requireView(), it, Snackbar.LENGTH_SHORT)
-                    .setBackgroundTint(0xFF1A1A2E.toInt())
-                    .setTextColor(0xFF00E676.toInt())
-                    .show()
+                    .setBackgroundTint(0xFF1A1A2E.toInt()).setTextColor(0xFF00E676.toInt()).show()
                 viewModel.limpiarMensaje()
             }
         }
@@ -89,7 +89,6 @@ class EquipoFragment : Fragment() {
 
     private fun mostrarDialog(equipo: Equipo?) {
         val view = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_equipo, null)
-
         val etNombre = view.findViewById<EditText>(R.id.etNombre)
         val etCiudad = view.findViewById<EditText>(R.id.etCiudad)
         val etFundacion = view.findViewById<EditText>(R.id.etFundacion)
@@ -107,26 +106,16 @@ class EquipoFragment : Fragment() {
                 val nombreStr = etNombre.text.toString().trim()
                 val ciudadStr = etCiudad.text.toString().trim()
                 var fundacionStr = etFundacion.text.toString().trim().ifBlank { null }
-
-                if (fundacionStr != null && fundacionStr.matches(Regex("\\d{4}"))) {
+                if (fundacionStr != null && fundacionStr.matches(Regex("\\d{4}")))
                     fundacionStr = "$fundacionStr-01-01"
-                }
-
                 if (nombreStr.isEmpty() || ciudadStr.isEmpty()) {
                     Snackbar.make(requireView(), "Nombre y ciudad son obligatorios", Snackbar.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
-
-                val nuevo = Equipo(
-                    idEquipo = equipo?.idEquipo,
-                    nombre = nombreStr,
-                    ciudad = ciudadStr,
-                    fundacion = fundacionStr
-                )
+                val nuevo = Equipo(equipo?.idEquipo, nombreStr, ciudadStr, fundacionStr)
                 if (equipo == null) viewModel.crearEquipo(nuevo)
                 else viewModel.actualizarEquipo(equipo.idEquipo!!, nuevo)
             }
-            .setNegativeButton("Cancelar", null)
-            .show()
+            .setNegativeButton("Cancelar", null).show()
     }
 }

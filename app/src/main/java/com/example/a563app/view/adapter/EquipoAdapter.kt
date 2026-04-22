@@ -1,41 +1,63 @@
 package com.example.app563.view.adapter
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.example.a563app.databinding.ItemEquipoBinding
+import com.example.app563.model.Entrenador
 import com.example.app563.model.Equipo
+import com.example.app563.model.Jugador
+import com.example.a563app.R
 
 class EquipoAdapter(
     private val onEdit: (Equipo) -> Unit,
     private val onDelete: (Equipo) -> Unit
 ) : ListAdapter<Equipo, EquipoAdapter.EquipoViewHolder>(DiffCallback()) {
 
-    inner class EquipoViewHolder(private val b: ItemEquipoBinding) :
-        RecyclerView.ViewHolder(b.root) {
+    private var jugadores: List<Jugador> = emptyList()
+    private var entrenadores: List<Entrenador> = emptyList()
+
+    fun setJugadores(lista: List<Jugador>) { jugadores = lista; notifyDataSetChanged() }
+    fun setEntrenadores(lista: List<Entrenador>) { entrenadores = lista; notifyDataSetChanged() }
+
+    inner class EquipoViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        private val tvAvatar: TextView = view.findViewById(R.id.tvAvatar)
+        private val tvNombre: TextView = view.findViewById(R.id.tvNombre)
+        private val tvCiudad: TextView = view.findViewById(R.id.tvCiudad)
+        private val tvFundacion: TextView = view.findViewById(R.id.tvFundacion)
+        private val tvDT: TextView = view.findViewById(R.id.tvDT)
+        private val tvJugadores: TextView = view.findViewById(R.id.tvJugadores)
+        private val btnEditar: View = view.findViewById(R.id.btnEditar)
+        private val btnEliminar: View = view.findViewById(R.id.btnEliminar)
 
         fun bind(equipo: Equipo) {
-            // Avatar: primeras 2 letras del nombre en mayúscula
-            b.tvAvatar.text = equipo.nombre
-                .split(" ")
-                .take(2)
-                .joinToString("") { it.first().uppercase() }
-                .take(2)
+            tvAvatar.text = equipo.nombre
+                .split(" ").take(2)
+                .joinToString("") { it.first().uppercase() }.take(2)
 
-            b.tvNombre.text = equipo.nombre
-            b.tvCiudad.text = equipo.ciudad
-            b.tvFundacion.text = equipo.fundacion ?: "Sin año"
-            b.btnEditar.setOnClickListener { onEdit(equipo) }
-            b.btnEliminar.setOnClickListener { onDelete(equipo) }
+            tvNombre.text = equipo.nombre
+            tvCiudad.text = "📍 ${equipo.ciudad}"
+            tvFundacion.text = equipo.fundacion?.take(4) ?: "Sin año"
+
+            // DT del equipo
+            val dt = entrenadores.firstOrNull { it.idEquipo == equipo.idEquipo }
+            tvDT.text = dt?.nombre ?: "Sin entrenador"
+
+            // Jugadores del equipo
+            val plantilla = jugadores.filter { it.idEquipo == equipo.idEquipo }
+            tvJugadores.text = if (plantilla.isEmpty()) "Sin jugadores"
+            else plantilla.joinToString(", ") { "${it.dorsal ?: "-"} ${it.nombre}" }
+
+            btnEditar.setOnClickListener { onEdit(equipo) }
+            btnEliminar.setOnClickListener { onDelete(equipo) }
         }
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): EquipoViewHolder {
-        val b = ItemEquipoBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        return EquipoViewHolder(b)
-    }
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+        EquipoViewHolder(LayoutInflater.from(parent.context).inflate(R.layout.item_equipo, parent, false))
 
     override fun onBindViewHolder(holder: EquipoViewHolder, position: Int) =
         holder.bind(getItem(position))

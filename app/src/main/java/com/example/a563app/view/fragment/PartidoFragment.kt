@@ -4,20 +4,27 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ProgressBar
+import android.widget.Spinner
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.app563.model.Equipo
 import com.example.app563.model.Partido
 import com.example.app563.view.adapter.PartidoAdapter
 import com.example.app563.viewmodel.PartidoViewModel
+import com.example.app563.repository.EquipoRepository
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.snackbar.Snackbar
 import com.example.a563app.R
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class PartidoFragment : Fragment() {
 
@@ -29,6 +36,9 @@ class PartidoFragment : Fragment() {
     private lateinit var progressBar: ProgressBar
     private lateinit var btnResultados: Button
     private lateinit var btnTotalGoles: Button
+
+    private var listaEquipos: List<Equipo> = emptyList()
+    private val equipoRepository = EquipoRepository()
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         return inflater.inflate(R.layout.fragment_partido, container, false)
@@ -47,6 +57,7 @@ class PartidoFragment : Fragment() {
             requireActivity().supportFragmentManager.popBackStack()
         }
 
+        cargarEquipos()
         setupRecyclerView()
         setupObservers()
 
@@ -55,6 +66,12 @@ class PartidoFragment : Fragment() {
         btnTotalGoles.setOnClickListener { pedirEquipoGoles() }
 
         viewModel.cargarPartidos()
+    }
+
+    private fun cargarEquipos() {
+        CoroutineScope(Dispatchers.Main).launch {
+            equipoRepository.getAll().onSuccess { listaEquipos = it }
+        }
     }
 
     private fun setupRecyclerView() {
@@ -74,12 +91,10 @@ class PartidoFragment : Fragment() {
 
     private fun setupObservers() {
         viewModel.partidos.observe(viewLifecycleOwner) { adapter.submitList(it) }
-
         viewModel.totalGoles.observe(viewLifecycleOwner) { total ->
             Snackbar.make(requireView(), "Total goles del equipo: $total", Snackbar.LENGTH_LONG)
                 .setBackgroundTint(0xFF1A1A2E.toInt()).setTextColor(0xFF00E676.toInt()).show()
         }
-
         viewModel.resultados.observe(viewLifecycleOwner) { resultados ->
             val texto = if (resultados.isEmpty()) "Sin resultados"
             else resultados.joinToString("\n\n") { mapa ->
@@ -90,11 +105,9 @@ class PartidoFragment : Fragment() {
                 .setMessage(texto)
                 .setPositiveButton("Cerrar", null).show()
         }
-
         viewModel.isLoading.observe(viewLifecycleOwner) {
             progressBar.visibility = if (it) View.VISIBLE else View.GONE
         }
-
         viewModel.mensaje.observe(viewLifecycleOwner) { msg ->
             msg?.let {
                 Snackbar.make(requireView(), it, Snackbar.LENGTH_SHORT)
@@ -105,33 +118,48 @@ class PartidoFragment : Fragment() {
     }
 
     private fun pedirEquipoGoles() {
-        val input = EditText(requireContext()).apply { hint = "ID del equipo" }
+        if (listaEquipos.isEmpty()) {
+            Snackbar.make(requireView(), "Cargando equipos...", Snackbar.LENGTH_SHORT).show()
+            cargarEquipos(); return
+        }
+        val nombres = listaEquipos.map { "${it.nombre} (ID: ${it.idEquipo})" }.toTypedArray()
         AlertDialog.Builder(requireContext())
             .setTitle("Total goles por equipo")
-            .setView(input)
-            .setPositiveButton("Consultar") { _, _ ->
-                input.text.toString().toIntOrNull()?.let { viewModel.consultarTotalGoles(it) }
-            }
+            .setItems(nombres) { _, i -> viewModel.consultarTotalGoles(listaEquipos[i].idEquipo!!) }
             .setNegativeButton("Cancelar", null).show()
     }
 
     private fun mostrarDialog(partido: Partido?) {
-        val view = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_partido, null)
+        if (listaEquipos.isEmpty()) {
+            Snackbar.make(requireView(), "Cargando equipos, intenta de nuevo", Snackbar.LENGTH_SHORT).show()
+            cargarEquipos(); return
+        }
 
+        val view = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_partido, null)
         val etFecha = view.findViewById<EditText>(R.id.etFecha)
         val etEstadio = view.findViewById<EditText>(R.id.etEstadio)
-        val etIdEquipoLocal = view.findViewById<EditText>(R.id.etIdEquipoLocal)
-        val etIdEquipoVisita = view.findViewById<EditText>(R.id.etIdEquipoVisita)
+        val spinnerLocal = view.findViewById<Spinner>(R.id.spinnerEquipoLocal)
+        val spinnerVisita = view.findViewById<Spinner>(R.id.spinnerEquipoVisita)
         val etGolesLocal = view.findViewById<EditText>(R.id.etGolesLocal)
         val etGolesVisita = view.findViewById<EditText>(R.id.etGolesVisita)
+
+        val nombres = listaEquipos.map { "${it.nombre} (ID: ${it.idEquipo})" }
+        val spinnerAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, nombres)
+        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinnerLocal.adapter = spinnerAdapter
+        spinnerVisita.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, nombres).also {
+            it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
 
         partido?.let {
             etFecha.setText(it.fecha ?: "")
             etEstadio.setText(it.estadio)
-            etIdEquipoLocal.setText(it.idEquipoLocal?.toString() ?: "")
-            etIdEquipoVisita.setText(it.idEquipoVisita?.toString() ?: "")
             etGolesLocal.setText(it.golesLocal?.toString() ?: "")
             etGolesVisita.setText(it.golesVisita?.toString() ?: "")
+            val iLocal = listaEquipos.indexOfFirst { e -> e.idEquipo == it.idEquipoLocal }
+            val iVisita = listaEquipos.indexOfFirst { e -> e.idEquipo == it.idEquipoVisita }
+            if (iLocal >= 0) spinnerLocal.setSelection(iLocal)
+            if (iVisita >= 0) spinnerVisita.setSelection(iVisita)
         }
 
         AlertDialog.Builder(requireContext())
@@ -142,8 +170,8 @@ class PartidoFragment : Fragment() {
                     idPartido = partido?.idPartido,
                     fecha = etFecha.text.toString().ifBlank { null },
                     estadio = etEstadio.text.toString(),
-                    idEquipoLocal = etIdEquipoLocal.text.toString().toIntOrNull(),
-                    idEquipoVisita = etIdEquipoVisita.text.toString().toIntOrNull(),
+                    idEquipoLocal = listaEquipos[spinnerLocal.selectedItemPosition].idEquipo,
+                    idEquipoVisita = listaEquipos[spinnerVisita.selectedItemPosition].idEquipo,
                     golesLocal = etGolesLocal.text.toString().toIntOrNull(),
                     golesVisita = etGolesVisita.text.toString().toIntOrNull()
                 )

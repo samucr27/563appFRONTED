@@ -4,16 +4,22 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.app563.model.Equipo
 import com.example.app563.model.Jugador
+import com.example.app563.repository.EquipoRepository
 import com.example.app563.repository.JugadorRepository
 import kotlinx.coroutines.launch
 
 class JugadorViewModel : ViewModel() {
 
     private val repository = JugadorRepository()
+    private val equipoRepository = EquipoRepository()
 
     private val _jugadores = MutableLiveData<List<Jugador>>()
     val jugadores: LiveData<List<Jugador>> get() = _jugadores
+
+    private val _equipos = MutableLiveData<List<Equipo>>()
+    val equipos: LiveData<List<Equipo>> get() = _equipos
 
     private val _isLoading = MutableLiveData<Boolean>()
     val isLoading: LiveData<Boolean> get() = _isLoading
@@ -24,22 +30,27 @@ class JugadorViewModel : ViewModel() {
     fun cargarJugadores() {
         viewModelScope.launch {
             _isLoading.value = true
-            val result = repository.getAll()
-            result.onSuccess { _jugadores.value = it }
-            result.onFailure { _mensaje.value = "Error: ${it.message}" }
+            repository.getAll()
+                .onSuccess { _jugadores.value = it }
+                .onFailure { _mensaje.value = "Error: ${it.message}" }
             _isLoading.value = false
+        }
+    }
+
+    fun cargarEquipos() {
+        viewModelScope.launch {
+            equipoRepository.getAll()
+                .onSuccess { _equipos.value = it }
+                .onFailure { _mensaje.value = "Error cargando equipos: ${it.message}" }
         }
     }
 
     fun crearJugador(jugador: Jugador) {
         viewModelScope.launch {
             _isLoading.value = true
-            val result = repository.create(jugador)
-            result.onSuccess {
-                _mensaje.value = "Jugador creado"
-                cargarJugadores()
-            }
-            result.onFailure { _mensaje.value = "Error: ${it.message}" }
+            repository.create(jugador)
+                .onSuccess { _mensaje.value = "Jugador creado"; cargarJugadores() }
+                .onFailure { _mensaje.value = "Error: ${it.message}" }
             _isLoading.value = false
         }
     }
@@ -47,12 +58,9 @@ class JugadorViewModel : ViewModel() {
     fun actualizarJugador(id: Int, jugador: Jugador) {
         viewModelScope.launch {
             _isLoading.value = true
-            val result = repository.update(id, jugador)
-            result.onSuccess {
-                _mensaje.value = "Jugador actualizado"
-                cargarJugadores()
-            }
-            result.onFailure { _mensaje.value = "Error: ${it.message}" }
+            repository.update(id, jugador)
+                .onSuccess { _mensaje.value = "Jugador actualizado"; cargarJugadores() }
+                .onFailure { _mensaje.value = "Error: ${it.message}" }
             _isLoading.value = false
         }
     }
@@ -60,26 +68,19 @@ class JugadorViewModel : ViewModel() {
     fun eliminarJugador(id: Int) {
         viewModelScope.launch {
             _isLoading.value = true
-            val result = repository.delete(id)
-            result.onSuccess {
-                _mensaje.value = "Jugador eliminado"
-                cargarJugadores()
-            }
-            result.onFailure { _mensaje.value = "Error: ${it.message}" }
+            repository.delete(id)
+                .onSuccess { _mensaje.value = "Jugador eliminado"; cargarJugadores() }
+                .onFailure { _mensaje.value = "Error: ${it.message}" }
             _isLoading.value = false
         }
     }
 
-    // --- Filtros ---
     fun filtrarPorEquipo(idEquipo: Int) {
         viewModelScope.launch {
             _isLoading.value = true
-            // Traemos todos y filtramos en memoria
-            val result = repository.getAll()
-            result.onSuccess { lista ->
-                _jugadores.value = lista.filter { it.idEquipo == idEquipo }
-            }
-            result.onFailure { _mensaje.value = "Error: ${it.message}" }
+            repository.getAll()
+                .onSuccess { _jugadores.value = it.filter { j -> j.idEquipo == idEquipo } }
+                .onFailure { _mensaje.value = "Error: ${it.message}" }
             _isLoading.value = false
         }
     }
@@ -87,14 +88,9 @@ class JugadorViewModel : ViewModel() {
     fun filtrarPorPosicion(posicion: String) {
         viewModelScope.launch {
             _isLoading.value = true
-            // Traemos todos y filtramos en memoria
-            val result = repository.getAll()
-            result.onSuccess { lista ->
-                _jugadores.value = lista.filter {
-                    it.posicion.contains(posicion, ignoreCase = true)
-                }
-            }
-            result.onFailure { _mensaje.value = "Error: ${it.message}" }
+            repository.getAll()
+                .onSuccess { _jugadores.value = it.filter { j -> j.posicion.contains(posicion, ignoreCase = true) } }
+                .onFailure { _mensaje.value = "Error: ${it.message}" }
             _isLoading.value = false
         }
     }

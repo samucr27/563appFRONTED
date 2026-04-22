@@ -4,14 +4,17 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ProgressBar
+import android.widget.Spinner
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.app563.model.Equipo
 import com.example.app563.model.Jugador
 import com.example.app563.view.adapter.JugadorAdapter
 import com.example.app563.viewmodel.JugadorViewModel
@@ -30,6 +33,8 @@ class JugadorFragment : Fragment() {
     private lateinit var btnTodos: Button
     private lateinit var btnFiltrarEquipo: Button
     private lateinit var btnFiltrarPosicion: Button
+
+    private var listaEquipos: List<Equipo> = emptyList()
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         return inflater.inflate(R.layout.fragment_jugador, container, false)
@@ -58,6 +63,7 @@ class JugadorFragment : Fragment() {
         btnFiltrarPosicion.setOnClickListener { pedirFiltroPosicion() }
 
         viewModel.cargarJugadores()
+        viewModel.cargarEquipos()
     }
 
     private fun setupRecyclerView() {
@@ -68,8 +74,7 @@ class JugadorFragment : Fragment() {
                     .setTitle("Eliminar jugador")
                     .setMessage("¿Eliminar a ${it.nombre}?")
                     .setPositiveButton("Eliminar") { _, _ -> viewModel.eliminarJugador(it.idJugador!!) }
-                    .setNegativeButton("Cancelar", null)
-                    .show()
+                    .setNegativeButton("Cancelar", null).show()
             }
         )
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
@@ -78,54 +83,57 @@ class JugadorFragment : Fragment() {
 
     private fun setupObservers() {
         viewModel.jugadores.observe(viewLifecycleOwner) { adapter.submitList(it) }
+        viewModel.equipos.observe(viewLifecycleOwner) { listaEquipos = it }
         viewModel.isLoading.observe(viewLifecycleOwner) {
             progressBar.visibility = if (it) View.VISIBLE else View.GONE
         }
         viewModel.mensaje.observe(viewLifecycleOwner) { msg ->
             msg?.let {
                 Snackbar.make(requireView(), it, Snackbar.LENGTH_SHORT)
-                    .setBackgroundTint(0xFF1A1A2E.toInt())
-                    .setTextColor(0xFF00E676.toInt())
-                    .show()
+                    .setBackgroundTint(0xFF1A1A2E.toInt()).setTextColor(0xFF00E676.toInt()).show()
                 viewModel.limpiarMensaje()
             }
         }
     }
 
     private fun pedirFiltroEquipo() {
-        val input = EditText(requireContext()).apply { hint = "ID del equipo" }
+        if (listaEquipos.isEmpty()) {
+            Snackbar.make(requireView(), "Cargando equipos...", Snackbar.LENGTH_SHORT).show()
+            viewModel.cargarEquipos(); return
+        }
+        val nombres = listaEquipos.map { "${it.nombre} (ID: ${it.idEquipo})" }.toTypedArray()
         AlertDialog.Builder(requireContext())
             .setTitle("Filtrar por equipo")
-            .setView(input)
-            .setPositiveButton("Buscar") { _, _ ->
-                input.text.toString().toIntOrNull()?.let { viewModel.filtrarPorEquipo(it) }
-            }
-            .setNegativeButton("Cancelar", null)
-            .show()
+            .setItems(nombres) { _, i -> viewModel.filtrarPorEquipo(listaEquipos[i].idEquipo!!) }
+            .setNegativeButton("Cancelar", null).show()
     }
 
     private fun pedirFiltroPosicion() {
-        val input = EditText(requireContext()).apply { hint = "Ej: DEL, MED, DEF o POR" }
+        val posiciones = arrayOf("DEL", "MED", "DEF", "POR")
         AlertDialog.Builder(requireContext())
-            .setTitle("Filtrar por Posición")
-            .setView(input)
-            .setPositiveButton("Buscar") { _, _ ->
-                val pos = input.text.toString()
-                if (pos.isNotBlank()) viewModel.filtrarPorPosicion(pos)
-            }
-            .setNegativeButton("Cancelar", null)
-            .show()
+            .setTitle("Filtrar por posición")
+            .setItems(posiciones) { _, i -> viewModel.filtrarPorPosicion(posiciones[i]) }
+            .setNegativeButton("Cancelar", null).show()
     }
 
     private fun mostrarDialog(jugador: Jugador?) {
-        val view = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_jugador, null)
+        if (listaEquipos.isEmpty()) {
+            Snackbar.make(requireView(), "Cargando equipos, intenta de nuevo", Snackbar.LENGTH_SHORT).show()
+            viewModel.cargarEquipos(); return
+        }
 
+        val view = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_jugador, null)
         val etNombre = view.findViewById<EditText>(R.id.etNombre)
         val etPosicion = view.findViewById<EditText>(R.id.etPosicion)
         val etDorsal = view.findViewById<EditText>(R.id.etDorsal)
         val etFechaNac = view.findViewById<EditText>(R.id.etFechaNac)
         val etNacionalidad = view.findViewById<EditText>(R.id.etNacionalidad)
-        val etIdEquipo = view.findViewById<EditText>(R.id.etIdEquipo)
+        val spinnerEquipo = view.findViewById<Spinner>(R.id.spinnerEquipo)
+
+        val nombresEquipos = listaEquipos.map { "${it.nombre} (ID: ${it.idEquipo})" }
+        val spinnerAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, nombresEquipos)
+        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinnerEquipo.adapter = spinnerAdapter
 
         jugador?.let {
             etNombre.setText(it.nombre)
@@ -133,13 +141,15 @@ class JugadorFragment : Fragment() {
             etDorsal.setText(it.dorsal?.toString() ?: "")
             etFechaNac.setText(it.fechaNac ?: "")
             etNacionalidad.setText(it.nacionalidad)
-            etIdEquipo.setText(it.idEquipo?.toString() ?: "")
+            val index = listaEquipos.indexOfFirst { e -> e.idEquipo == it.idEquipo }
+            if (index >= 0) spinnerEquipo.setSelection(index)
         }
 
         AlertDialog.Builder(requireContext())
             .setTitle(if (jugador == null) "Nuevo Jugador" else "Editar Jugador")
             .setView(view)
             .setPositiveButton("Guardar") { _, _ ->
+                val equipoSeleccionado = listaEquipos[spinnerEquipo.selectedItemPosition]
                 val nuevo = Jugador(
                     idJugador = jugador?.idJugador,
                     nombre = etNombre.text.toString(),
@@ -147,12 +157,11 @@ class JugadorFragment : Fragment() {
                     dorsal = etDorsal.text.toString().toIntOrNull(),
                     fechaNac = etFechaNac.text.toString().ifBlank { null },
                     nacionalidad = etNacionalidad.text.toString(),
-                    idEquipo = etIdEquipo.text.toString().toIntOrNull()
+                    idEquipo = equipoSeleccionado.idEquipo
                 )
                 if (jugador == null) viewModel.crearJugador(nuevo)
                 else viewModel.actualizarJugador(jugador.idJugador!!, nuevo)
             }
-            .setNegativeButton("Cancelar", null)
-            .show()
+            .setNegativeButton("Cancelar", null).show()
     }
 }

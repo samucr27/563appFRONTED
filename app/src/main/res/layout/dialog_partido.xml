@@ -14,7 +14,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="Fecha (Ej: 2026-04-21)"
-            android:inputType="date"
+            android:inputType="text"
             android:layout_marginBottom="8dp"/>
 
         <EditText
@@ -25,20 +25,32 @@
             android:inputType="text"
             android:layout_marginBottom="8dp"/>
 
-        <EditText
-            android:id="@+id/etIdEquipoLocal"
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Equipo Local"
+            android:textSize="12sp"
+            android:textColor="#888888"
+            android:layout_marginBottom="4dp"/>
+
+        <Spinner
+            android:id="@+id/spinnerEquipoLocal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="ID Equipo Local"
-            android:inputType="number"
             android:layout_marginBottom="8dp"/>
 
-        <EditText
-            android:id="@+id/etIdEquipoVisita"
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Equipo Visita"
+            android:textSize="12sp"
+            android:textColor="#888888"
+            android:layout_marginBottom="4dp"/>
+
+        <Spinner
+            android:id="@+id/spinnerEquipoVisita"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="ID Equipo Visita"
-            android:inputType="number"
             android:layout_marginBottom="8dp"/>
 
         <EditText
@@ -54,6 +66,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="Goles Equipo Visita"
-            android:inputType="number" />
+            android:inputType="number"/>
+
     </LinearLayout>
 </ScrollView>
