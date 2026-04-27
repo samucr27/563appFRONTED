@@ -2,5 +2,10 @@
 <project version="4">
   <component name="VcsDirectoryMappings">
     <mapping directory="$PROJECT_DIR$" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/../PerfilEstudiante" vcs="Git" />
+    <mapping directory="$USER_HOME$/Desktop/563app" vcs="Git" />
+    <mapping directory="$USER_HOME$/Downloads/563app (2)/563app" vcs="Git" />
+    <mapping directory="$USER_HOME$/scoop/apps/scoop/current" vcs="Git" />
+    <mapping directory="$USER_HOME$/scoop/buckets/main" vcs="Git" />
   </component>
 </project>
